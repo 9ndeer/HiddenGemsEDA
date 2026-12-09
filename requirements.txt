@@ -7,23 +7,8 @@ requests>=2.25.0
 gdown>=5.0.0
 matplotlib>=3.3.0
 
-# Requirements
-# TXT
-streamlit
-pandas
-numpy
-plotly
-gdown
-matplotlib
- 
 # Recomendador de plantilla (sección 5)
-scikit-learn
+scikit-learn==1.9.1   # la misma versión con la que se guardó modelo_salto.joblib
 lightgbm
-cloudpickle
 joblib
 shap
- 
-# Importante: los modelos (.pkl y .joblib) se cargan bien solo con las MISMAS versiones de pandas, numpy,
-# scikit-learn y lightgbm con las que ejecutaste los notebooks. Para fijarlas, mira tus versiones con
-#   pip show pandas numpy scikit-learn lightgbm
-# y escríbelas arriba así: pandas==2.2.3

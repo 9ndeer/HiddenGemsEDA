@@ -954,7 +954,7 @@ elif seccion_activa == "Recomendador de Plantilla (Machine Learning)":
         "plantillas_top5_2025.csv": "",
         "scores_tm_2025.csv": "",
         "clubes_tm.csv": "",
-        "evaluar_fichajes.pkl": "",
+        "encaje_clubes_2025.csv.gz": "",
         "modelo_salto.joblib": "",
         "comparacion_modelo_a.csv": "",
         "backtest_modelo_salto.csv": "",
@@ -979,7 +979,7 @@ elif seccion_activa == "Recomendador de Plantilla (Machine Learning)":
     try:
         from recomendador import Recomendador, archivos_que_faltan, GRUPOS, LIGAS
     except ImportError as e:
-        st.error(f"Falta la librería **{e.name}**. Instala: `pip install lightgbm cloudpickle scikit-learn joblib` "
+        st.error(f"Falta la librería **{e.name}**. Instala: `pip install scikit-learn lightgbm joblib shap` "
                  "y comprueba que `recomendador.py` está en la misma carpeta que `app.py`.")
         st.stop()
 
@@ -1294,6 +1294,10 @@ elif seccion_activa == "Recomendador de Plantilla (Machine Learning)":
         | **3. Modelos del jugador** | **A** · valor justo · **B** · probabilidad de revalorizarse | Notebook 02 |
         | **4. Modelos del fichaje** | Con miles de fichajes reales: **C** · ¿será titular en el club nuevo? · **D** · ¿cuánto costará a ese club? · **E** · ¿es un fichaje típico de ese club? | Notebook 03 |
         | **5. Recomendador** | Estilo y fiabilidad, arquetipos, diagnóstico de plantilla y búsqueda dentro del presupuesto | Notebook 04 → `recomendador.py` → esta app |
+
+        Los modelos se entrenan y se ejecutan **fuera de la app**, en los notebooks. El 04 deja calculado el encaje
+        (precio, titularidad y realismo) de cada jugador para cada club del top 5, y la app solo lo consulta.
+        Por eso responde al momento.
         """)
 
         st.markdown("### ¿Cómo sabemos que funciona?")

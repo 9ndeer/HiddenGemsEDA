@@ -10,13 +10,16 @@ No entrena nada. Lee lo que dejan guardado los notebooks en data/procesado/:
     plantillas_top5_2025.csv         todos los jugadores de cada club del top 5, para el diagnóstico (nb 04)
     scores_tm_2025.csv               valor justo, probabilidad de salto y motivos (nb 02)
     clubes_tm.csv                    nombres de los clubes (nb 03)
-    evaluar_fichajes.pkl             precio, éxito y afinidad para un club: función + tablas + modelos (nb 03)
+    encaje_clubes_2025.csv.gz        precio, éxito y realismo de cada jugador para cada club del top 5 (nb 04,
+                                     con los modelos C, D y E del nb 03)
     modelo_salto.joblib              modelo B, solo para explicar con SHAP a quien no traiga motivos (nb 02)
+
+La app no ejecuta evaluar_fichajes.pkl: lleva el código compilado para la versión de Python con la que se
+guardó y en otra versión (la de Streamlit Cloud) el proceso revienta. Por eso el encaje va precalculado.
 """
 import itertools
 from pathlib import Path
 
-import cloudpickle
 import joblib
 import numpy as np
 import pandas as pd
@@ -63,12 +66,12 @@ ARCHIVOS = {
     'plantillas': f'plantillas_top5_{TEMPORADA}.csv',
     'scores': f'scores_tm_{TEMPORADA}.csv',
     'clubes': 'clubes_tm.csv',
-    'evaluar': 'evaluar_fichajes.pkl',
+    'encaje': f'encaje_clubes_{TEMPORADA}.csv.gz',
     'salto': 'modelo_salto.joblib',
 }
 OPCIONALES = {'salto'}      # sin él, la app funciona igual pero no explica a los que no traen motivos
 GENERADO_POR = {'universo': '04', 'fiabilidad': '04', 'jugadores': '04', 'plantillas': '04', 'scores': '02',
-                'clubes': '03', 'evaluar': '03', 'salto': '02'}
+                'clubes': '03', 'encaje': '04', 'salto': '02'}
 
 
 def archivos_que_faltan(carpeta):
@@ -89,11 +92,16 @@ class Recomendador:
         self.scores['motivos'] = self.scores['motivos'].fillna('')
         clubes = pd.read_csv(d / ARCHIVOS['clubes'])
         self.clubes = clubes[clubes['season'] == TEMPORADA].drop_duplicates('club_id').set_index('club_id')
-        with open(d / ARCHIVOS['evaluar'], 'rb') as fh:
-            self._evaluar_fichajes = cloudpickle.load(fh)
+        encaje = pd.read_csv(d / ARCHIVOS['encaje'])
+        self._encaje = {c: t.set_index('player_id')[['precio_est_M', 'prob_exito', 'realismo']]
+                        for c, t in encaje.groupby('club_id')}
+        self.m_salto = None
         ruta_salto = d / ARCHIVOS['salto']
-        self.m_salto = joblib.load(ruta_salto) if ruta_salto.exists() else None
-        self._referencias = {}
+        if ruta_salto.exists():
+            try:
+                self.m_salto = joblib.load(ruta_salto)
+            except Exception:       # sin él solo faltan los motivos de algunos jugadores
+                self.m_salto = None
 
         # Estilo: las métricas son las columnas de la tabla de fiabilidad (las mismas que en el notebook 04)
         self.estilo = [c for c in self.fiab.columns if c in self.universo.columns]
@@ -131,22 +139,14 @@ class Recomendador:
         return u.assign(etiqueta=u['Player'] + ' · ' + u['Squad'] + ' (' + u['posicion'].fillna('') + ')')[
             ['player_id', 'etiqueta', 'Player', 'Squad', 'club_id', 'grupo', 'Min']].sort_values('Min', ascending=False)
 
-    # ------------------------------------------------------------------ encaje en un club (notebook 03)
+    # ------------------------------------------------------------------ encaje en un club (notebooks 03 y 04)
     def evaluar_para_club(self, ids, club_id):
-        # Precio estimado (modelo D), probabilidad de ser titular (C) y realismo (percentil de la afinidad, E)
-        o = self._evaluar_fichajes(list(ids), club_id)
-        o['grupo'] = self.origen.loc[o.index, 'grupo']
-        o['realismo'] = np.nan
-        for grupo, sub in o.groupby('grupo'):
-            if (club_id, grupo) not in self._referencias:   # todos los de esa posición en las 14 ligas, como referencia
-                ref = self.origen.index[(self.origen['minutos'] >= 450) & (self.origen['grupo'] == grupo)
-                                        & (self.origen['club_id'] != club_id)]
-                self._referencias[(club_id, grupo)] = np.sort(
-                    self._evaluar_fichajes(list(ref), club_id)['afinidad'].to_numpy())
-            ref = self._referencias[(club_id, grupo)]
-            o.loc[sub.index, 'realismo'] = np.searchsorted(ref, sub['afinidad'].to_numpy()) / len(ref)
-        o['precio_est_M'] = o['precio_est'] / 1e6
-        return o[['precio_est_M', 'prob_exito', 'realismo']]
+        # Precio estimado (modelo D), probabilidad de ser titular (C) y realismo (percentil de la afinidad, E),
+        # leídos de la tabla que precalcula el notebook 04 con evaluar_para_club()
+        t = self._encaje.get(club_id)
+        if t is None:
+            return pd.DataFrame(columns=['precio_est_M', 'prob_exito', 'realismo'], dtype=float)
+        return t.loc[t.index.intersection(list(ids))]
 
     def _con_encaje(self, t, club_id):
         return t.join(self.evaluar_para_club(t['player_id'].tolist(), club_id), on='player_id')
