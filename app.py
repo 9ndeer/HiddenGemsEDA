@@ -47,7 +47,8 @@ seccion_activa = st.sidebar.radio(
         "Coeficiente de Eficiencia y Penalización", 
         "Análisis de Sobreprecio",
         "Scouting y Producción Ofensiva",
-        "AI Scout Pro: Comparativas y Clones"
+        "AI Scout Pro: Comparativas y Clones",
+        "Recomendador de Plantilla (Machine Learning)"
     ]
 )
 
@@ -927,3 +928,425 @@ elif seccion_activa == "AI Scout Pro: Comparativas y Clones":
                     st.error("El jugador seleccionado no se encuentra en el conjunto de datos tras aplicar el filtro de minutos mínimos. Reduce la exigencia de minutos en la barra lateral e inténtalo de nuevo.")
     else:
         st.warning(" No se han encontrado los archivos de datos. Asegúrate de que Google Drive completó la descarga al inicio.")
+
+
+# =========================================================================================
+# SECCIÓN 5: RECOMENDADOR DE PLANTILLA (MACHINE LEARNING)
+# El motor está en recomendador.py (las mismas funciones del notebook 04). Aquí solo se pinta.
+# Los modelos y tablas que lee los generan los notebooks 02, 03 y 04 en data/procesado/.
+# =========================================================================================
+elif seccion_activa == "Recomendador de Plantilla (Machine Learning)":
+    st.subheader("🧠 Recomendador de Plantilla: a quién fichar, cuánto te costará y si va a jugar")
+    st.markdown("""
+    Eliges **tu club** y **tu presupuesto**. El recomendador detecta qué posiciones necesita reforzar y busca candidatos
+    en las 5 grandes ligas (y gangas fuera de ellas). Para cada uno estima, **para tu club**:
+    cuánto te costaría de verdad, la probabilidad de que sea titular y lo realista que es el fichaje.
+    """)
+
+    DIR_PROCESADO = "data/procesado"
+
+    # Si subes estos archivos a Google Drive, pega aquí sus enlaces y Streamlit Cloud los descargará.
+    # Si están en el repositorio (carpeta data/procesado), déjalos vacíos.
+    ENLACES_RECOMENDADOR = {
+        "universo_recomendador_2025.csv": "",
+        "fiabilidad_metricas.csv": "",
+        "jugadores_actual_2025.csv": "",
+        "plantillas_top5_2025.csv": "",
+        "scores_tm_2025.csv": "",
+        "clubes_tm.csv": "",
+        "evaluar_fichajes.pkl": "",
+        "modelo_salto.joblib": "",
+        "comparacion_modelo_a.csv": "",
+        "backtest_modelo_salto.csv": "",
+        "backtest_exito.csv": "",
+        "backtest_precio.csv": "",
+        "backtest_afinidad.csv": "",
+    }
+
+    @st.cache_resource
+    def descargar_recomendador_desde_drive():
+        os.makedirs(DIR_PROCESADO, exist_ok=True)
+        for nombre_archivo, url_drive in ENLACES_RECOMENDADOR.items():
+            ruta_local = os.path.join(DIR_PROCESADO, nombre_archivo)
+            if url_drive and not os.path.exists(ruta_local):
+                try:
+                    gdown.download(url_drive, ruta_local, quiet=True)
+                except Exception as e:
+                    st.warning(f"No se pudo descargar automáticamente {nombre_archivo}: {e}")
+
+    descargar_recomendador_desde_drive()
+
+    try:
+        from recomendador import Recomendador, archivos_que_faltan, GRUPOS, LIGAS
+    except ImportError as e:
+        st.error(f"Falta la librería **{e.name}**. Instala: `pip install lightgbm cloudpickle scikit-learn joblib` "
+                 "y comprueba que `recomendador.py` está en la misma carpeta que `app.py`.")
+        st.stop()
+
+    faltan = archivos_que_faltan(DIR_PROCESADO)
+    if faltan:
+        st.warning("Faltan archivos del recomendador en `data/procesado/`: " + ", ".join(f"`{f}`" for f in faltan)
+                   + ". Se generan ejecutando los notebooks 02, 03 y 04 (en ese orden).")
+        st.stop()
+
+    @st.cache_resource(show_spinner="Cargando los modelos del recomendador...")
+    def cargar_recomendador(carpeta):
+        return Recomendador(carpeta)
+
+    motor = cargar_recomendador(DIR_PROCESADO)
+
+    # Los cálculos se guardan en caché: cambiar de pestaña o de filtro no vuelve a ejecutar los modelos
+    @st.cache_data(show_spinner=False)
+    def plan_cacheado(_motor, club_id, presupuesto, n_necesidades, edad_max, realismo_min):
+        return _motor.plan_plantilla(club_id, presupuesto, n_necesidades=n_necesidades, edad_max=edad_max,
+                                     realismo_min=realismo_min)
+
+    @st.cache_data(show_spinner=False)
+    def buscar_cacheado(_motor, grupo, presupuesto, edad_max, pie, altura_min, arquetipo, club_id, realismo_min, explicar):
+        res = _motor.buscar(grupo, presupuesto_max=presupuesto, edad_max=edad_max, pie=pie, altura_min=altura_min,
+                            arquetipo=arquetipo, club_id=club_id, realismo_min=realismo_min, n=15)
+        return _motor._rellenar_motivos(res) if explicar and len(res) else res
+
+    @st.cache_data(show_spinner=False)
+    def similares_cacheado(_motor, player_id, misma_posicion, presupuesto, edad_max, club_id, realismo_min):
+        return _motor.similares(player_id, n=10, misma_posicion=misma_posicion, presupuesto_max=presupuesto,
+                                edad_max=edad_max, club_id=club_id, realismo_min=realismo_min)
+
+    @st.cache_data(show_spinner=False)
+    def gangas_cacheado(_motor, grupo, presupuesto, edad_max, club_id):
+        return _motor.gangas_fuera_top5(grupo=grupo, presupuesto_max=presupuesto, edad_max=edad_max, club_id=club_id)
+
+    # Columnas de las tablas: nombres para la app y formato
+    NOMBRES_COLUMNAS = {
+        'Player': 'Jugador', 'nombre': 'Jugador', 'Squad': 'Equipo', 'club': 'Equipo', 'liga': 'Liga',
+        'posicion': 'Posición', 'arquetipo': 'Perfil', 'edad': 'Edad', 'pie': 'Pie', 'altura': 'Altura',
+        'fin_contrato': 'Contrato hasta', 'valor_M': 'Valor TM (M€)', 'precio_est_M': 'Precio para tu club (M€)',
+        'prob_exito': 'Titular (%)', 'realismo': 'Realismo', 'similitud': 'Similitud (%)',
+        'rendimiento': 'Rendimiento', 'prob_salto': 'Prob. de revalorizarse (%)', 'puntuacion': 'Puntuación',
+        'motivos': 'Por qué puede revalorizarse', 'minutos': 'Minutos', 'necesidad': 'Refuerza',
+        'mejora_vs_actual': 'Mejora vs actual',
+    }
+    FORMATO_COLUMNAS = {
+        'Valor TM (M€)': st.column_config.NumberColumn(format="%.1f"),
+        'Precio para tu club (M€)': st.column_config.NumberColumn(format="%.1f"),
+        'Titular (%)': st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d %%",
+                                                       help="Probabilidad de ser titular en tu club su primera temporada (modelo C)"),
+        'Realismo': st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d",
+                                                    help="0 = un fichaje que un club como el tuyo no hace nunca; 100 = de lo más habitual (modelo E)"),
+        'Similitud (%)': st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d %%"),
+        'Rendimiento': st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d",
+                                                       help="Percentil de rendimiento dentro de su posición en el top 5"),
+        'Puntuación': st.column_config.NumberColumn(format="%d"),
+        'Prob. de revalorizarse (%)': st.column_config.NumberColumn(format="%d %%", help="Modelo B"),
+        'Mejora vs actual': st.column_config.NumberColumn(format="%+d",
+                                                          help="Rendimiento del fichaje menos el de quien juega ahora en esa posición"),
+        'Edad': st.column_config.NumberColumn(format="%d"),
+        'Altura': st.column_config.NumberColumn(format="%d"),
+        'Contrato hasta': st.column_config.NumberColumn(format="%d"),
+        'Minutos': st.column_config.NumberColumn(format="%d"),
+    }
+    PIES = {'right': 'Diestro', 'left': 'Zurdo', 'both': 'Ambidiestro'}
+
+    def tabla_para_app(df, columnas):
+        t = df[[c for c in columnas if c in df.columns]].copy()
+        for c in ['prob_exito', 'realismo', 'rendimiento', 'prob_salto', 'puntuacion', 'mejora_vs_actual']:
+            if c in t.columns:
+                t[c] = (t[c] * 100).round(0)
+        for c, decimales in {'edad': 0, 'similitud': 0, 'altura': 0, 'fin_contrato': 0, 'minutos': 0,
+                             'valor_M': 1, 'precio_est_M': 1}.items():
+            if c in t.columns:
+                t[c] = t[c].round(decimales)
+        if 'pie' in t.columns:
+            t['pie'] = t['pie'].map(PIES).fillna('s/d')
+        if 'liga' in t.columns:
+            t['liga'] = t['liga'].map(LIGAS).fillna(t['liga'])
+        return t.rename(columns=NOMBRES_COLUMNAS)
+
+    def mostrar_tabla(t):
+        st.dataframe(t, use_container_width=True, hide_index=True,
+                     column_config={k: v for k, v in FORMATO_COLUMNAS.items() if k in t.columns})
+
+    # BARRA LATERAL: club, presupuesto y filtros comunes a todas las pestañas
+    st.sidebar.header("Tu Club y Presupuesto")
+    df_clubes = motor.clubes_top5()
+    ligas_clubes = sorted(df_clubes['liga_nombre'].unique())
+    liga_sel = st.sidebar.selectbox("Liga de tu club:", ligas_clubes,
+                                    index=ligas_clubes.index('LaLiga') if 'LaLiga' in ligas_clubes else 0, key="liga_rec")
+    clubes_liga = df_clubes[df_clubes['liga_nombre'] == liga_sel].reset_index(drop=True)
+    nombres_clubes = clubes_liga['club'].tolist()
+    club_sel = st.sidebar.selectbox("Tu club:", nombres_clubes,
+                                    index=nombres_clubes.index('Getafe') if 'Getafe' in nombres_clubes else 0,
+                                    key=f"club_rec_{liga_sel}")
+    club_id = int(clubes_liga.loc[clubes_liga['club'] == club_sel, 'club_id'].iloc[0])
+    presupuesto = st.sidebar.slider("Presupuesto de fichajes (Millones €):", min_value=1, max_value=150, value=30,
+                                    step=1, key="presupuesto_rec")
+    edad_max_rec = st.sidebar.slider("Edad máxima de los fichajes:", min_value=18, max_value=38, value=29, step=1,
+                                     key="edad_rec")
+    realismo_min = st.sidebar.slider("Realismo mínimo (0 = cualquiera):", min_value=0.0, max_value=1.0, value=0.5,
+                                     step=0.05, key="realismo_rec",
+                                     help="Con 0,5 solo salen jugadores que están en la mitad más 'típica' de fichajes "
+                                          "para un club como el tuyo. Así no te propone estrellas que nunca ficharías.")
+
+    tab_plan, tab_buscar, tab_espejo, tab_gangas, tab_como = st.tabs([
+        "📋 Plan de plantilla", "🔎 Buscar por posición", "🪞 Perfiles espejo", "💎 Gangas fuera del top 5",
+        "⚙️ Cómo funciona"
+    ])
+
+    # -------------------------------------------------------------------------------------
+    # PESTAÑA 1: PLAN DE PLANTILLA
+    # -------------------------------------------------------------------------------------
+    with tab_plan:
+        n_necesidades = st.radio("¿Cuántas posiciones quieres reforzar?", [1, 2, 3, 4], index=2, horizontal=True,
+                                 key="n_nec_rec")
+        with st.spinner(f"Analizando la plantilla de {club_sel} y buscando fichajes..."):
+            diag, plan = plan_cacheado(motor, club_id, presupuesto, n_necesidades, edad_max_rec, realismo_min)
+
+        st.markdown(f"### 🩺 Diagnóstico de {club_sel}")
+        st.markdown("**Necesidad** = 50 % calidad de quien juega + 30 % riesgo (31 años o más, o contrato que acaba) "
+                    "+ 20 % falta de jugadores para la formación (4-2-3-1). Cuanto más alta, más urge reforzar.")
+        col_diag1, col_diag2 = st.columns([1, 1.4])
+        with col_diag1:
+            diag_graf = diag.iloc[::-1]
+            colores_nec = ['#e67e22' if g in diag.index[:n_necesidades] else '#95a5a6' for g in diag_graf.index]
+            fig_diag = go.Figure(go.Bar(x=diag_graf['necesidad'], y=diag_graf.index, orientation='h',
+                                        marker_color=colores_nec, text=diag_graf['necesidad'].round(2),
+                                        textposition='outside'))
+            fig_diag.update_layout(height=320, xaxis=dict(range=[0, 1], title='Necesidad (0–1)'),
+                                   margin=dict(t=10, l=10, r=10, b=40))
+            st.plotly_chart(fig_diag, use_container_width=True)
+        with col_diag2:
+            tabla_diag = diag.reset_index()[['grupo', 'calidad', 'riesgo', 'cobertura', 'quién juega']].copy()
+            for c in ['calidad', 'riesgo', 'cobertura']:
+                tabla_diag[c] = (tabla_diag[c] * 100).round(0)
+            st.dataframe(tabla_diag.rename(columns={'grupo': 'Posición', 'calidad': 'Calidad', 'riesgo': 'Riesgo (%)',
+                                                    'cobertura': 'Cobertura (%)', 'quién juega': 'Quién juega'}),
+                         use_container_width=True, hide_index=True,
+                         column_config={'Calidad': st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d"),
+                                        'Riesgo (%)': st.column_config.NumberColumn(format="%d %%"),
+                                        'Cobertura (%)': st.column_config.NumberColumn(format="%d %%")})
+
+        st.markdown("---")
+        if plan is None:
+            st.warning(f"Con {presupuesto} M€ no cabe un fichaje realista por cada necesidad. Sube el presupuesto, "
+                       "la edad máxima o baja el realismo mínimo o el número de posiciones.")
+        else:
+            total_plan = plan['precio_est_M'].sum()
+            st.markdown(f"### 🎯 Plan de fichajes: {total_plan:.1f} M€ de {presupuesto} M€")
+            st.caption(f"Valor de Transfermarkt de los mismos jugadores: {plan['valor_M'].sum():.1f} M€. "
+                       f"El precio es lo que costarían **a {club_sel}** (modelo D): depende de la liga, del club "
+                       "vendedor y del contrato, no solo del valor de mercado.")
+            columnas_plan = st.columns(len(plan))
+            for col, (_, fila) in zip(columnas_plan, plan.iterrows()):
+                with col:
+                    with st.container(border=True):
+                        st.markdown(f"**{fila['necesidad']}**")
+                        st.markdown(f"#### {fila['Player']}")
+                        st.caption(f"{fila['Squad']} · {fila['edad']:.0f} años · {fila['arquetipo']}")
+                        st.metric("Precio para tu club", f"{fila['precio_est_M']:.1f} M€",
+                                  delta=f"{fila['precio_est_M'] - fila['valor_M']:+.1f} M€ vs Transfermarkt",
+                                  delta_color="inverse")
+                        st.progress(float(fila['prob_exito']), text=f"Probabilidad de ser titular: {fila['prob_exito']:.0%}")
+                        st.progress(float(fila['realismo']), text=f"Realismo: {fila['realismo']:.2f}")
+                        st.progress(float(np.clip(fila['rendimiento'], 0, 1)),
+                                    text=f"Rendimiento: {100 * fila['rendimiento']:.0f} "
+                                         f"({100 * fila['mejora_vs_actual']:+.0f} vs quien juega)")
+                        if fila.get('motivos'):
+                            st.caption("📈 " + fila['motivos'])
+
+            tabla_plan = tabla_para_app(plan, ['necesidad', 'Player', 'Squad', 'arquetipo', 'edad', 'valor_M',
+                                               'precio_est_M', 'prob_exito', 'realismo', 'rendimiento',
+                                               'mejora_vs_actual', 'prob_salto', 'motivos'])
+            with st.expander("Ver el plan en tabla y descargarlo"):
+                mostrar_tabla(tabla_plan)
+                st.download_button("Descargar plan (CSV)", tabla_plan.to_csv(index=False).encode('utf-8'),
+                                   file_name=f"plan_{club_sel.replace(' ', '_')}.csv", mime="text/csv")
+
+    # -------------------------------------------------------------------------------------
+    # PESTAÑA 2: BUSCAR POR POSICIÓN
+    # -------------------------------------------------------------------------------------
+    with tab_buscar:
+        st.markdown(f"Fichaje por necesidad para **{club_sel}**. Se ordena por una puntuación: **50 % rendimiento** "
+                    "en su posición, **20 % mercado** (infravalorado y con opciones de revalorizarse) y **30 % encaje** "
+                    "en tu club (titular y realismo). El presupuesto se compara con el **precio para tu club**.")
+        col_b1, col_b2, col_b3, col_b4 = st.columns(4)
+        grupo_sel = col_b1.selectbox("Posición:", GRUPOS, key="grupo_rec")
+        pie_sel = col_b2.selectbox("Pie:", ["Cualquiera", "Diestro", "Zurdo"], key="pie_rec")
+        altura_sel = col_b3.slider("Altura mínima (cm):", min_value=160, max_value=200, value=160, step=1,
+                                   key="altura_rec")
+        arquetipos = sorted(motor.universo.loc[motor.universo['grupo'] == grupo_sel, 'arquetipo'].dropna().unique())
+        arquetipo_sel = col_b4.selectbox("Perfil:", ["Cualquiera"] + arquetipos, key=f"arq_rec_{grupo_sel}",
+                                         help="Arquetipos de estilo (KMeans por posición, notebook 04)")
+        explicar = st.checkbox("Explicar con SHAP a los que no traen motivos (tarda unos segundos)", key="explicar_rec")
+
+        with st.spinner("Buscando candidatos y calculando su encaje en tu club..."):
+            res_buscar = buscar_cacheado(motor, grupo_sel, presupuesto, edad_max_rec,
+                                         {'Diestro': 'right', 'Zurdo': 'left'}.get(pie_sel),
+                                         altura_sel if altura_sel > 160 else None,
+                                         None if arquetipo_sel == "Cualquiera" else arquetipo_sel,
+                                         club_id, realismo_min, explicar)
+        if res_buscar.empty:
+            st.warning("Ningún jugador cumple todos los filtros. Prueba a subir el presupuesto o bajar el realismo mínimo.")
+        else:
+            mostrar_tabla(tabla_para_app(res_buscar, ['Player', 'Squad', 'liga', 'posicion', 'arquetipo', 'edad', 'pie',
+                                                      'altura', 'fin_contrato', 'valor_M', 'precio_est_M', 'prob_exito',
+                                                      'realismo', 'rendimiento', 'prob_salto', 'puntuacion', 'motivos']
+                                         ))
+
+            st.markdown("#### 💶 Rendimiento frente a precio")
+            st.caption("Arriba a la izquierda: buen rendimiento por poco dinero. El tamaño es la probabilidad de ser titular.")
+            graf_b = res_buscar.assign(titular=100 * res_buscar['prob_exito'], rend=100 * res_buscar['rendimiento'],
+                                       realismo_100=100 * res_buscar['realismo'])
+            fig_b = px.scatter(graf_b, x='precio_est_M', y='rend', size='titular', color='realismo_100',
+                               hover_name='Player', hover_data={'Squad': True, 'edad': ':.0f', 'titular': ':.0f',
+                                                                'precio_est_M': ':.1f', 'rend': ':.0f',
+                                                                'realismo_100': ':.0f'},
+                               text='Player', color_continuous_scale='Greens', range_color=[0, 100],
+                               labels={'precio_est_M': 'Precio para tu club (M€)', 'rend': 'Rendimiento (percentil)',
+                                       'realismo_100': 'Realismo', 'titular': 'Titular (%)', 'Squad': 'Equipo',
+                                       'edad': 'Edad'})
+            fig_b.update_traces(textposition='top center', textfont_size=11)
+            fig_b.update_layout(height=550, margin=dict(t=30, l=50, r=30, b=50))
+            st.plotly_chart(fig_b, use_container_width=True)
+
+    # -------------------------------------------------------------------------------------
+    # PESTAÑA 3: PERFILES ESPEJO (versión mejorada del AI Scout Pro)
+    # -------------------------------------------------------------------------------------
+    with tab_espejo:
+        st.markdown("¿Quién juega **como** este jugador, pero cabe en tu presupuesto? Similitud del coseno sobre el "
+                    "**estilo por 90'** (goles y asistencias ajustados por liga), comparando **dentro de su posición** y "
+                    "dando menos peso a las métricas que más dependen del azar. 100 = idéntico, 0 = nada que ver.")
+        df_jug = motor.jugadores()
+        etiquetas = df_jug['etiqueta'].tolist()
+        de_tu_club = df_jug.index[df_jug['club_id'] == club_id]
+        idx_defecto = etiquetas.index(df_jug.loc[de_tu_club[0], 'etiqueta']) if len(de_tu_club) else 0
+        col_e1, col_e2 = st.columns([2, 1])
+        with col_e1:
+            ref_sel = st.selectbox("Jugador de referencia (por defecto, el que más juega en tu club):", etiquetas,
+                                   index=idx_defecto, key=f"ref_rec_{club_id}")
+        with col_e2:
+            alcance = st.radio("Comparar con:", ["Su misma posición", "Todas las posiciones"], key="alcance_rec")
+            solo_presupuesto = st.checkbox("Solo los que caben en mi presupuesto", value=True, key="solo_pres_rec")
+        pid_ref = int(df_jug.loc[df_jug['etiqueta'] == ref_sel, 'player_id'].iloc[0])
+
+        with st.spinner("Comparando estilos..."):
+            obj, res_sim = similares_cacheado(motor, pid_ref, alcance == "Su misma posición",
+                                              presupuesto if solo_presupuesto else None, edad_max_rec, club_id,
+                                              realismo_min)
+        st.info(f"**Referencia:** {obj['Player']} ({obj['Squad']}) · {obj['posicion']} · perfil *{obj['arquetipo']}* · "
+                f"{obj['edad']:.0f} años · valor TM {obj['valor_M']:.1f} M€")
+        if res_sim.empty:
+            st.warning("Nadie parecido cumple los filtros. Quita lo del presupuesto, sube la edad máxima o baja el realismo mínimo.")
+        else:
+            mostrar_tabla(tabla_para_app(res_sim, ['Player', 'Squad', 'posicion', 'arquetipo', 'edad', 'similitud',
+                                                   'valor_M', 'precio_est_M', 'prob_exito', 'realismo', 'prob_salto']))
+
+            st.markdown("---")
+            jugadores_radar = [pid_ref] + res_sim['player_id'].head(2).tolist()
+            pct = motor.percentiles(jugadores_radar)
+            st.markdown(f"### 🕸️ Radar de estilo: {obj['Player']} vs sus dos perfiles más parecidos")
+            st.caption("Percentil dentro de su posición (0–100). En faltas y amarillas, alto significa que comete muchas.")
+            fig_espejo = go.Figure()
+            colores_espejo = ['#e74c3c', '#3498db', '#f1c40f']
+            for i, (nombre_j, fila) in enumerate(pct.iterrows()):
+                valores = fila.round(0).tolist()
+                fig_espejo.add_trace(go.Scatterpolar(r=valores + [valores[0]], theta=list(pct.columns) + [pct.columns[0]],
+                                                     fill='toself', name=nombre_j, opacity=0.6,
+                                                     line=dict(color=colores_espejo[i])))
+            fig_espejo.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])), height=650,
+                                     margin=dict(t=40, b=40, l=60, r=60),
+                                     legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="center", x=0.5))
+            st.plotly_chart(fig_espejo, use_container_width=True)
+
+    # -------------------------------------------------------------------------------------
+    # PESTAÑA 4: GANGAS FUERA DEL TOP 5
+    # -------------------------------------------------------------------------------------
+    with tab_gangas:
+        st.markdown("Jóvenes de Portugal, Holanda, Bélgica, Turquía, Escocia, Grecia, Dinamarca, Rusia y Ucrania. "
+                    "Fuera del top 5 no hay datos de estilo, así que se ordenan por **probabilidad de revalorizarse**, "
+                    "**infravaloración**, **minutos** y **encaje en tu club** (titular y realismo).")
+        col_g1, col_g2, col_g3 = st.columns(3)
+        grupo_g = col_g1.selectbox("Posición:", ["Todas"] + GRUPOS, key="grupo_gangas")
+        presupuesto_g = col_g2.slider("Precio máximo para tu club (M€):", min_value=1, max_value=30, value=5, step=1,
+                                      key="presupuesto_gangas")
+        edad_g = col_g3.slider("Edad máxima:", min_value=17, max_value=30, value=23, step=1, key="edad_gangas")
+        with st.spinner("Buscando gangas..."):
+            res_gangas = gangas_cacheado(motor, None if grupo_g == "Todas" else grupo_g, presupuesto_g, edad_g, club_id)
+        if res_gangas.empty:
+            st.warning("No hay candidatos con esos filtros. Sube el precio máximo o la edad.")
+        else:
+            mostrar_tabla(tabla_para_app(res_gangas, ['nombre', 'club', 'liga', 'posicion', 'edad', 'minutos',
+                                                      'valor_M', 'precio_est_M', 'prob_exito', 'realismo',
+                                                      'prob_salto', 'puntuacion', 'motivos']))
+
+    # -------------------------------------------------------------------------------------
+    # PESTAÑA 5: CÓMO FUNCIONA (los notebooks 02 y 03 son la "cocina")
+    # -------------------------------------------------------------------------------------
+    with tab_como:
+        st.markdown("""
+        ### De los datos al recomendador
+        | Paso | Qué se hace | Dónde |
+        |---|---|---|
+        | **1. Datos** | FBref 25/26 (estilo por 90' en el top 5) y Transfermarkt (valores, alineaciones, minutos y traspasos de 14 ligas desde 2012) | `dataset_transfermarkt/` |
+        | **2. Limpieza y variables** | Una fila por jugador y temporada: posición real, titularidades, forma, carrera, contexto del club y nivel de cada liga | Notebook 02 |
+        | **3. Modelos del jugador** | **A** · valor justo · **B** · probabilidad de revalorizarse | Notebook 02 |
+        | **4. Modelos del fichaje** | Con miles de fichajes reales: **C** · ¿será titular en el club nuevo? · **D** · ¿cuánto costará a ese club? · **E** · ¿es un fichaje típico de ese club? | Notebook 03 |
+        | **5. Recomendador** | Estilo y fiabilidad, arquetipos, diagnóstico de plantilla y búsqueda dentro del presupuesto | Notebook 04 → `recomendador.py` → esta app |
+        """)
+
+        st.markdown("### ¿Cómo sabemos que funciona?")
+        st.markdown("Cada modelo se entrena **solo con temporadas pasadas** y se pone a prueba en la siguiente, como si "
+                    "estuviéramos en ese verano. La última temporada se guarda como **examen**: no se mira hasta el final.")
+
+        @st.cache_data
+        def cargar_resultados(carpeta):
+            filas = []
+            def leer(nombre, **kw):
+                ruta = os.path.join(carpeta, nombre)
+                return pd.read_csv(ruta, **kw) if os.path.exists(ruta) else None
+            a = leer('comparacion_modelo_a.csv', index_col=0)
+            if a is not None:
+                filas.append(['A · Valor justo', '¿Cuánto debería valer?',
+                              f"Error típico {a['Error típico (%)'].iloc[-1]:.0f} %",
+                              f"{a['Error típico (%)'].iloc[0]:.0f} % con medianas"])
+            b = leer('backtest_modelo_salto.csv')
+            if b is not None:
+                e = b[b['Fase'].str.contains('Examen') & (b['Método'] == 'v3')]
+                if len(e):
+                    e = e.iloc[0]
+                    filas.append(['B · Revalorización', '¿Va a subir mucho su valor?',
+                                  f"AUC {e['AUC']:.2f} · acierta {e['Precisión@50']:.0f} % de su top 50",
+                                  f"{e['% salto (azar)']:.0f} % al azar"])
+            c = leer('backtest_exito.csv')
+            if c is not None:
+                e = c.iloc[-1]
+                filas.append(['C · Éxito', '¿Será titular en el club nuevo?',
+                              f"AUC {e['AUC v3']:.2f} · {e['% éxito top 20 % v3']:.0f} % de éxito en su top 20 %",
+                              f"{e['% éxito']:.0f} % de media"])
+            d = leer('backtest_precio.csv')
+            if d is not None:
+                e = d.iloc[-1]
+                filas.append(['D · Precio', '¿Cuánto le costará a ese club?',
+                              f"Error típico {e['Error típico: v3 (%)']:.0f} %",
+                              f"{e['Error típico: valor de TM (%)']:.0f} % usando el valor de TM"])
+            ea = leer('backtest_afinidad.csv')
+            if ea is not None:
+                e = ea.iloc[-1]
+                filas.append(['E · Afinidad', '¿Es un fichaje realista para ese club?',
+                              f"El fichado real está en su top 50 el {e['Top 50 · v3 (%)']:.0f} % de las veces",
+                              f"entre ~{e['Candidatos por lista (mediana)']:.0f} candidatos"])
+            return pd.DataFrame(filas, columns=['Modelo', 'Pregunta', 'Resultado en el examen', 'Sin modelo'])
+
+        resultados = cargar_resultados(DIR_PROCESADO)
+        if resultados.empty:
+            st.caption("Para ver los resultados, copia en data/procesado los CSV de backtest que guardan los notebooks 02 y 03.")
+        else:
+            st.dataframe(resultados, use_container_width=True, hide_index=True)
+
+        with st.expander("Límites: lo que el recomendador no sabe"):
+            st.markdown("""
+            - **No ve pases, conducciones ni presión**: FBref quitó las estadísticas avanzadas, así que un organizador o un central con buena salida de balón no se distinguen bien.
+            - **No sabe de lesiones, carácter ni del vestuario**: es una lista corta para que el ojeador vaya a verlos, no una decisión cerrada.
+            - **No conoce la filosofía de cada club**: al Athletic le propondrá jugadores que no son de Euskal Herria.
+            - **Los precios son estimaciones**: el error típico es de un tercio del precio; son una referencia para negociar.
+            - **Los pesos del rendimiento por posición son una opinión de entrenador** (están en `recomendador.py`, en `PESOS_POR_GRUPO`).
+            """)
