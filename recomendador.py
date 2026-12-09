@@ -67,11 +67,14 @@ ARCHIVOS = {
     'salto': 'modelo_salto.joblib',
 }
 OPCIONALES = {'salto'}      # sin él, la app funciona igual pero no explica a los que no traen motivos
+GENERADO_POR = {'universo': '04', 'fiabilidad': '04', 'jugadores': '04', 'plantillas': '04', 'scores': '02',
+                'clubes': '03', 'evaluar': '03', 'salto': '02'}
 
 
 def archivos_que_faltan(carpeta):
+    # {archivo que falta: notebook que lo genera}
     carpeta = Path(carpeta)
-    return [n for k, n in ARCHIVOS.items() if k not in OPCIONALES and not (carpeta / n).exists()]
+    return {n: GENERADO_POR[k] for k, n in ARCHIVOS.items() if k not in OPCIONALES and not (carpeta / n).exists()}
 
 
 class Recomendador:

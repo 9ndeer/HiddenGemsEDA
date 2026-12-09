@@ -985,8 +985,11 @@ elif seccion_activa == "Recomendador de Plantilla (Machine Learning)":
 
     faltan = archivos_que_faltan(DIR_PROCESADO)
     if faltan:
-        st.warning("Faltan archivos del recomendador en `data/procesado/`: " + ", ".join(f"`{f}`" for f in faltan)
-                   + ". Se generan ejecutando los notebooks 02, 03 y 04 (en ese orden).")
+        cuadernos = sorted(set(faltan.values()))
+        st.warning("Faltan archivos del recomendador en `data/procesado/`: "
+                   + ", ".join(f"`{f}` (notebook {nb})" for f, nb in faltan.items())
+                   + f". Ejecuta entero el notebook {' y luego el '.join(cuadernos)} y recarga la app. "
+                   "Cada notebook necesita lo que guardan los anteriores (02 → 03 → 04).")
         st.stop()
 
     @st.cache_resource(show_spinner="Cargando los modelos del recomendador...")
