@@ -132,7 +132,7 @@ Alexandre Alemão,Rayo Vallecano,1136,560417.0,367,Delantero,27.753593429158112,
 Alexis Claude-Maurice,Augsburg,2097,384593.0,167,Mediapunta/Extremo,27.572895277207397,2027.0
 Alexis Mac Allister,Liverpool,2658,534033.0,31,Mediocentro,27.02258726899384,2028.0
 Alexis Saelemaekers,Milan,2788,381950.0,5,Mediapunta/Extremo,26.5160848733744,2031.0
-Alexis Sánchez,Sevilla,1308,40433.0,368,Mediapunta/Extremo,37.034907597535934,
+Alexis Sánchez,Sevilla,1308,40433.0,368,Delantero,37.034907597535934,
 Alexis Vossah,Toulouse,1092,1200427.0,415,Mediocentro,17.809719370294317,2028.0
 Alexsandro Ribeiro,Lille,509,648020.0,1082,Central,26.39835728952772,2028.0
 Alfon,"Villarreal, Sevilla",645,357628.0,1050,Mediapunta/Extremo,26.663928815879533,2028.0
@@ -285,7 +285,7 @@ Aurele Amenda,Eintracht Frankfurt,1678,635645.0,24,Central,22.42299794661191,202
 Aurélien Tchouaméni,Real Madrid,2615,413112.0,418,Mediocentro,25.93018480492813,2028.0
 Axel Camblan,Brest,12,924800.0,3911,Mediapunta/Extremo,22.340862422997947,2027.0
 Axel Disasi,West Ham United,1254,386047.0,379,Central,27.811088295687885,2029.0
-Axel Tapé,Leverkusen,222,1077670.0,15,Lateral,18.39561943874059,2030.0
+Axel Tapé,Leverkusen,222,1077670.0,15,Mediapunta/Extremo,18.39561943874059,2030.0
 Axel Tuanzebe,Burnley,1201,342046.0,1132,Central,28.13141683778234,
 Axel Witsel,Girona,2526,35047.0,12321,Mediocentro,36.969199178644764,
 Ayden Heaven,Manchester Utd,924,1078163.0,985,Central,19.277207392197127,2029.0
@@ -488,7 +488,7 @@ Cristian Volpato,Sassuolo,1064,746891.0,6574,Mediapunta/Extremo,22.1300479123887
 Cristiano Biraghi,Torino,517,124555.0,416,Mediapunta/Extremo,33.333333333333336,2027.0
 Crysencio Summerville,West Ham United,2470,474701.0,379,Mediapunta/Extremo,24.17248459958932,2029.0
 Cucho,Real Betis,2580,459463.0,150,Delantero,26.702258726899384,2030.0
-Curtis Jones,Liverpool,1937,433188.0,31,Mediocentro,24.919917864476385,2027.0
+Curtis Jones,Liverpool,1937,433188.0,31,Lateral,24.919917864476385,2027.0
 Cyriaque Irié,Freiburg,347,1145064.0,60,Mediapunta/Extremo,20.53388090349076,
 Cyril Ngonge,Torino,994,358032.0,416,Mediapunta/Extremo,25.60164271047228,2028.0
 Cédric Bakambu,Real Betis,569,127048.0,150,Delantero,34.72689938398357,
@@ -763,7 +763,7 @@ Federico Viñas,Oviedo,2439,578419.0,2497,Delantero,27.50718685831622,2027.0
 Felipe Chávez,"Köln, Bayern Munich",116,1009441.0,3,Mediocentro,18.729637234770703,2027.0
 Felipe Loyola,Pisa,538,843286.0,4172,Mediocentro,25.144421629021217,2030.0
 Felix Agu,Werder Bremen,744,393512.0,86,Lateral,26.26420260095825,2027.0
-Felix Mambimbi,Le Havre,530,507496.0,738,Delantero,24.95277207392197,2027.0
+Felix Mambimbi,Le Havre,530,507496.0,738,Mediapunta/Extremo,24.95277207392197,2027.0
 Felix Nmecha,Dortmund,2176,406640.0,16,Mediocentro,25.22655715263518,2030.0
 Fer López,Celta Vigo,1170,1064471.0,940,Mediocentro,21.607118412046542,2030.0
 Ferdi Kadioglu,Brighton,3133,369316.0,1237,Lateral,26.236824093086927,2028.0
@@ -813,7 +813,7 @@ Francis Coquelin,Nantes,655,74869.0,995,Mediocentro,34.639288158795345,2027.0
 Francisco Conceição,Juventus,2078,487474.0,506,Mediapunta/Extremo,23.04996577686516,2030.0
 Francisco Perez,Rayo Vallecano,1237,622988.0,367,Mediapunta/Extremo,23.312799452429843,2029.0
 Francisco Sierralta,Auxerre,861,371436.0,290,Central,28.657084188911703,2029.0
-Franck Honorat,Gladbach,1977,229006.0,18,Mediapunta/Extremo,29.39082819986311,2029.0
+Franck Honorat,Gladbach,1977,229006.0,18,Delantero,29.39082819986311,2029.0
 Franco Carboni,Parma,114,731491.0,130,Mediapunta/Extremo,22.746064339493497,2030.0
 Franco Israel,Torino,810,492319.0,416,Portero,25.69472963723477,2028.0
 Franco Mastantuono,Real Madrid,1037,1057316.0,418,Mediapunta/Extremo,18.38466803559206,2031.0
@@ -946,7 +946,7 @@ Hervé Koffi,Angers,2658,415383.0,1420,Portero,29.21013004791239,2028.0
 Hicham Boudaoui,Nice,1694,560593.0,417,Mediocentro,26.275154004106778,2027.0
 Hilan Hamzaoui,Marseille,3,1070591.0,244,Central,19.87679671457905,2029.0
 Himad Abdelli,"Angers, Marseille",1081,592979.0,1420,Mediocentro,26.12457221081451,2030.0
-Hiroki Ito,Bayern Munich,920,353892.0,27,Central,26.64202600958248,2028.0
+Hiroki Ito,Bayern Munich,920,353892.0,27,Lateral,26.64202600958248,2028.0
 Hjalmar Ekdal,Burnley,1539,392179.0,1132,Central,27.19780971937029,2027.0
 Honest Ahanor,Atalanta,1377,1077175.0,800,Central,17.856262833675565,2028.0
 Horaţiu Moldovan,Oviedo,180,525438.0,2497,Portero,27.94798083504449,2027.0
@@ -1229,7 +1229,7 @@ Jorge Herrando,Osasuna,1600,555500.0,331,Central,24.84052019164956,2030.0
 Jorge Montes,Getafe,27,1013810.0,3709,Lateral,21.82340862422998,2027.0
 Jorge de Frutos,Rayo Vallecano,2463,455181.0,367,Mediapunta/Extremo,28.862422997946613,2028.0
 Joris Chotard,Brest,2773,624037.0,3911,Mediocentro,24.27104722792608,2029.0
-Jorrel Hato,Chelsea,1148,904802.0,631,Lateral,19.822039698836413,2032.0
+Jorrel Hato,Chelsea,1148,904802.0,631,Central,19.822039698836413,2032.0
 Josan,Elche,565,277533.0,1531,Mediapunta/Extremo,36.07939767282683,
 Joselu Pérez,Getafe,22,1000135.0,3709,Delantero,21.806981519507183,2027.0
 Josep Martinez,Inter,450,388516.0,46,Portero,27.600273785078716,2029.0
@@ -1271,7 +1271,7 @@ Juan Arango,Girona,18,1025582.0,12321,Mediapunta/Extremo,19.515400410677618,2028
 Juan Arizala,Udinese,191,1118347.0,410,Mediapunta/Extremo,20.22724161533197,2030.0
 Juan Cruz Armada,Osasuna,649,169497.0,331,Central,33.42915811088296,
 Juan Cuadrado,Pisa,506,91970.0,4172,Mediapunta/Extremo,37.60164271047228,
-Juan David Cabal,Juventus,296,686965.0,506,Lateral,24.980150581793293,2029.0
+Juan David Cabal,Juventus,296,686965.0,506,Mediapunta/Extremo,24.980150581793293,2029.0
 Juan Foyth,Villarreal,934,480763.0,1050,Central,27.969883641341543,2029.0
 Juan Jesus,Napoli,1675,121985.0,6195,Central,34.562628336755644,
 Juan Miranda,Bologna,2573,341227.0,1025,Lateral,25.95208761122519,2028.0
@@ -1331,7 +1331,7 @@ Karl-Johan Johnsson,Strasbourg,90,112822.0,667,Portero,35.92607802874743,
 Karol Mets,St Pauli,1932,139304.0,35,Central,32.629705681040384,
 Kassoum Ouattara,Monaco,967,947360.0,162,Mediapunta/Extremo,21.21560574948665,2028.0
 Kauã Santos,Eintracht Frankfurt,1084,997861.0,24,Portero,22.72689938398357,2030.0
-Kaïl Boudache,Nice,531,1097113.0,417,Mediapunta/Extremo,19.548254620123203,2031.0
+Kaïl Boudache,Nice,531,1097113.0,417,Delantero,19.548254620123203,2031.0
 Keane Lewis-Potter,Brentford,1972,644401.0,1148,Lateral,24.856947296372347,2031.0
 Keinan Davis,Udinese,2065,412660.0,410,Delantero,27.88227241615332,2031.0
 Keke Topp,Werder Bremen,638,701757.0,86,Delantero,21.77138945927447,2028.0
@@ -1535,7 +1535,7 @@ Luka Đurić,Hoffenheim,10,685484.0,533,Mediocentro,22.54072553045859,
 Lukas Klostermann,RB Leipzig,95,215599.0,23826,Central,29.579739904175224,2028.0
 Lukas Kübler,Freiburg,1587,93604.0,60,Lateral,33.3388090349076,
 Lukas Nmecha,Leeds United,1083,314288.0,399,Delantero,27.04996577686516,2027.0
-Lukas Ullrich,Gladbach,1305,787151.0,18,Lateral,21.796030116358654,2029.0
+Lukas Ullrich,Gladbach,1305,787151.0,18,Mediapunta/Extremo,21.796030116358654,2029.0
 Luke O'Nien,Sunderland,569,282939.0,289,Central,31.1129363449692,2027.0
 Luke Shaw,Manchester Utd,3219,183288.0,985,Lateral,30.47501711156742,2027.0
 Luken Beitia,Real Sociedad,95,964190.0,681,Central,21.505817932922657,2029.0
@@ -1544,7 +1544,7 @@ Lutsharel Geertruida,Sunderland,1693,420210.0,289,Lateral,25.45653661875428,2029
 Luís Balbo,Fiorentina,212,1012731.0,430,Lateral,19.76454483230664,2028.0
 Lyle Foster,Burnley,1371,467623.0,1132,Delantero,25.32785763175907,2028.0
 Léo Pétrot,Elche,1572,412829.0,1531,Central,28.71457905544148,2028.0
-Léo Scienza,Heidenheim,180,804219.0,2036,Delantero,27.301848049281315,2029.0
+Léo Scienza,Heidenheim,180,804219.0,2036,Mediapunta/Extremo,27.301848049281315,2029.0
 M'Bala Nzola,"Pisa, Sassuolo",1525,354814.0,4172,Delantero,29.371663244353183,2027.0
 Maarten Vandevoordt,RB Leipzig,1052,486046.0,23826,Portero,23.8466803559206,2030.0
 Mads Hermansen,West Ham United,1620,400536.0,379,Portero,25.475701574264203,2030.0
@@ -1747,7 +1747,7 @@ Maxwel Cornet,Genoa,118,234781.0,252,Mediapunta/Extremo,29.2621492128679,2027.0
 Mayckel Lahdo,Nantes,415,795274.0,995,Mediapunta/Extremo,23.006160164271048,2027.0
 Maycon Cardozo,Bayern Munich,34,1352339.0,27,Mediapunta/Extremo,17.22655715263518,
 Mbwana Samatta,Le Havre,1542,182201.0,738,Delantero,33.02395619438741,2027.0
-Medon Berisha,Lecce,871,583046.0,1005,Mediapunta/Extremo,22.19849418206708,2028.0
+Medon Berisha,Lecce,871,583046.0,1005,Mediocentro,22.19849418206708,2028.0
 Mehdi Léris,Pisa,1900,348601.0,4172,Mediapunta/Extremo,27.61122518822724,2027.0
 Melker Ellborg,Sunderland,270,605426.0,289,Portero,22.61464750171116,2030.0
 Melvin Bard,Nice,2394,532775.0,417,Lateral,25.15263518138261,2028.0
@@ -1779,7 +1779,7 @@ Miguel Ángel Sierra,Sevilla,62,1064105.0,368,Mediapunta/Extremo,21.467488021902
 Mihailo Ristić,Celta Vigo,253,271455.0,940,Central,30.17111567419576,
 Mika Biereth,Monaco,1074,565821.0,162,Delantero,22.89664613278576,2030.0
 Mikael Ellertsson,Genoa,2767,566615.0,252,Mediapunta/Extremo,23.811088295687885,2029.0
-Mikayil Ngor Faye,Cremonese,254,666974.0,2239,Central,21.46748802190281,2028.0
+Mikayil Ngor Faye,Cremonese,254,666974.0,2239,Mediapunta/Extremo,21.46748802190281,2028.0
 Mike Maignan,Milan,3295,182906.0,5,Portero,30.49965776865161,2031.0
 Mike Penders,Strasbourg,2970,834397.0,667,Portero,20.421629021218344,2032.0
 Mike Trésor,Burnley,43,381963.0,1132,Mediapunta/Extremo,26.598220396988363,2028.0
@@ -1846,7 +1846,7 @@ Nahuel Molina,Atlético Madrid,1331,424042.0,13,Lateral,27.73990417522245,2027.0
 Nahuel Tenaglia,Alavés,3239,533568.0,1108,Central,29.861738535249827,2029.0
 Naouirou Ahamada,Auxerre,682,538971.0,290,Mediocentro,23.761806981519506,2027.0
 Natan,Real Betis,2807,735568.0,150,Central,24.90075290896646,2030.0
-Nathan Aké,Manchester City,695,177476.0,281,Central,30.869267624914443,
+Nathan Aké,Manchester City,695,177476.0,281,Lateral,30.869267624914443,
 Nathan Collins,Brentford,2975,469050.0,1148,Central,24.673511293634498,2029.0
 Nathan Mbala,Metz,441,1307004.0,347,Mediapunta/Extremo,17.867214236824093,2029.0
 Nathan Ngoy,Lille,2405,548254.0,1082,Central,22.562628336755647,2029.0
@@ -1933,10 +1933,10 @@ Nobel Mendy,Rayo Vallecano,1797,1034853.0,367,Central,21.32785763175907,2030.0
 Noham Kamara,Lyon,7,1275040.0,1041,Central,18.94318959616701,2030.0
 Noni Madueke,Arsenal,1211,503987.0,11,Mediapunta/Extremo,23.813826146475016,2030.0
 Nordan Mukiele,Rennes,96,986285.0,273,Mediapunta/Extremo,19.88501026694045,2028.0
-Nordi Mukiele,Sunderland,2784,348026.0,289,Lateral,28.16700889801506,2029.0
+Nordi Mukiele,Sunderland,2784,348026.0,289,Central,28.16700889801506,2029.0
 Nouha Dicko,Paris FC,72,173750.0,10004,Delantero,33.634496919917865,
 Nouhoum Kamissoko,Marseille,24,1164662.0,244,Mediocentro,21.01300479123888,2027.0
-Noussair Mazraoui,Manchester Utd,985,340456.0,985,Lateral,28.13141683778234,2028.0
+Noussair Mazraoui,Manchester Utd,985,340456.0,985,Mediapunta/Extremo,28.13141683778234,2028.0
 Nuno Mendes,Paris Saint-Germain,1256,616341.0,583,Lateral,23.537303216974674,2029.0
 Nuno Tavares,Lazio,1473,535955.0,398,Lateral,25.932922655715263,2029.0
 Nícolas Andrade,Pisa,540,99523.0,4172,Portero,37.72210814510609,
@@ -2270,7 +2270,7 @@ Sebastiaan Bornauw,Leeds United,429,338629.0,399,Central,26.781656399726216,2029
 Sebastian Nanasi,Strasbourg,1050,579928.0,667,Mediapunta/Extremo,23.630390143737166,2029.0
 Sebastian Otoa,Genoa,829,890385.0,252,Central,21.637234770705,2028.0
 Sebastian Sebulonsen,Köln,2498,592387.0,3,Lateral,25.93018480492813,2028.0
-Sebastian Szymański,Rennes,776,320748.0,273,Mediocentro,26.647501711156742,2029.0
+Sebastian Szymański,Rennes,776,320748.0,273,Mediapunta/Extremo,26.647501711156742,2029.0
 Sebastian Walukiewicz,Sassuolo,2852,345458.0,6574,Lateral,25.741273100616016,
 Sebastiano Esposito,Cagliari,2675,538918.0,1390,Delantero,23.50171115674196,2030.0
 Sebastiano Luperto,"Cagliari, Cremonese",3013,278531.0,1390,Central,29.319644079397676,2030.0
@@ -2319,7 +2319,7 @@ Sofiane Diop,Nice,2130,569389.0,417,Mediapunta/Extremo,25.56331279945243,2027.0
 Sofyan Amrabat,Real Betis,1295,287579.0,150,Mediocentro,29.363449691991782,2028.0
 Solly March,Brighton,41,209212.0,1237,Mediapunta/Extremo,31.45242984257358,
 Soriba Diaoune,Lille,185,1184007.0,1082,Delantero,18.38466803559206,2028.0
-Sota Kawasaki,Mainz 05,309,733371.0,39,Mediocentro,24.424366872005475,2026.0
+Sota Kawasaki,Mainz 05,309,733371.0,39,Lateral,24.424366872005475,2026.0
 Souleymane Touré,Lorient,29,708678.0,1158,Central,22.765229295003422,2028.0
 Soumaïla Coulibaly,Brest,1338,659513.0,3911,Central,22.217659137577,2029.0
 Soungoutou Magassa,West Ham United,981,745181.0,379,Mediocentro,22.2340862422998,2031.0
@@ -2405,7 +2405,7 @@ Tim Siersleben,Heidenheim,1081,337092.0,2036,Central,25.815195071868583,2028.0
 Tim Skarke,Union Berlin,623,287920.0,89,Delantero,29.31690622861054,
 Timo Hübers,Köln,675,236981.0,3,Central,29.45106091718001,2027.0
 Timo Werner,RB Leipzig,14,170527.0,23826,Delantero,29.82340862422998,2028.0
-Timothee Pembele,Le Havre,381,538998.0,738,Mediapunta/Extremo,23.312799452429843,2028.0
+Timothee Pembele,Le Havre,381,538998.0,738,Central,23.312799452429843,2028.0
 Timothy Castagne,Fulham,1845,262226.0,931,Lateral,30.07529089664613,2027.0
 Timothy Chandler,Eintracht Frankfurt,11,49723.0,24,Lateral,35.761806981519506,2027.0
 Timothy Weah,Marseille,2253,370846.0,244,Lateral,25.859000684462696,2030.0
@@ -2430,7 +2430,7 @@ Tommaso Pobega,Bologna,1434,392538.0,1025,Mediocentro,26.466803559206024,2028.0
 Tomoya Ando,St Pauli,1260,610795.0,35,Central,26.976043805612598,
 Tomás Esteves,Pisa,14,504085.0,4172,Mediapunta/Extremo,23.74811772758385,
 Tomáš Souček,West Ham United,2200,283628.0,379,Mediocentro,30.84462696783025,2027.0
-Tomáš Suslov,Hellas Verona,446,540333.0,276,Delantero,23.57015742642026,2028.0
+Tomáš Suslov,Hellas Verona,446,540333.0,276,Mediapunta/Extremo,23.57015742642026,2028.0
 Toni Fernández,Barcelona,45,1066206.0,131,Delantero,17.464750171115675,2027.0
 Toni Lato,Mallorca,583,320271.0,237,Lateral,28.112251882272417,2027.0
 Toni Martínez,Alavés,2714,302371.0,1108,Delantero,28.50650239561944,2028.0
@@ -2587,7 +2587,7 @@ Youssouf Ndayishimiye,Nice,72,674612.0,417,Mediocentro,27.1813826146475,2027.0
 Youssoupha Niang,Köln,194,944331.0,3,Mediapunta/Extremo,19.772758384668037,2027.0
 Yuito Suzuki,Freiburg,1632,668606.0,60,Delantero,24.186173853524984,
 Yukinari Sugawara,Werder Bremen,2428,405385.0,86,Lateral,25.51129363449692,2028.0
-Yunus Musah,"Atalanta, Milan",664,503991.0,800,Mediapunta/Extremo,23.091033538672143,2028.0
+Yunus Musah,"Atalanta, Milan",664,503991.0,800,Mediocentro,23.091033538672143,2028.0
 Yuri Berchiche,Athletic Club,2705,61812.0,621,Lateral,35.89048596851472,2027.0
 Yussuf Poulsen,Hamburger SV,334,157635.0,41,Delantero,31.548254620123203,2027.0
 Yvan Neyou,Getafe,67,469669.0,3709,Mediocentro,28.993839835728952,2028.0
@@ -2612,7 +2612,7 @@ Zé Pedro Figueiredo,Cagliari,1699,406151.0,1390,Central,28.57221081451061,2028.
 Álex Moreno,Girona,2559,193098.0,12321,Lateral,32.56673511293634,2027.0
 Álex Remiro,Real Sociedad,3330,212862.0,681,Portero,30.77618069815195,2027.0
 Álex Sala,Lecce,167,582664.0,1005,Mediocentro,24.73100616016427,2028.0
-Álex Sancris,Getafe,708,560705.0,3709,Mediapunta/Extremo,28.95277207392197,2028.0
+Álex Sancris,Getafe,708,560705.0,3709,Delantero,28.95277207392197,2028.0
 Álex Sánchez,Elche,6,1186244.0,1531,Mediapunta/Extremo,19.82751540041068,2027.0
 Álex Valle,Como,2026,709957.0,1047,Lateral,21.68651608487337,2029.0
 Álvaro Carreras,Real Madrid,2332,811778.0,418,Lateral,22.77891854893908,2031.0
